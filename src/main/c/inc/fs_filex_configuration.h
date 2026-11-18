@@ -3,6 +3,7 @@
  *
  * Copyright 2025-2026 MicroEJ Corp. All rights reserved.
  * Use of this source code is governed by a BSD-style license that can be found with this software.
+ * Build: 7E4D1F7C
  */
 
 #ifndef  FS_FILEX_CONFIGURATION_H
@@ -12,7 +13,7 @@
  * @file
  * @brief FS Helper configuration for FileX .
  * @author MicroEJ Developer Team
- * @version 1.1.0
+ * @version 1.1.1
  */
 
 // -----------------------------------------------------------------------------

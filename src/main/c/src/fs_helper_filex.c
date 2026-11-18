@@ -10,7 +10,7 @@
  * @file
  * @brief FileX helper for LLFS.
  * @author MicroEJ Developer Team
- * @version 1.1.0
+ * @version 1.1.1
  */
 
 // -----------------------------------------------------------------------------
@@ -545,7 +545,9 @@ void LLFS_IMPL_get_length_action(MICROEJ_ASYNC_WORKER_job_t *job) {
 void LLFS_IMPL_get_space_size_action(MICROEJ_ASYNC_WORKER_job_t *job) {
 	FS_get_space_size_t *param = (FS_get_space_size_t *)job->params;
 	UINT fx_status = FS_FX_SUCCESS;
-	ULONG available_bytes;
+	ULONG64 available_bytes = 0U;
+	FX_MEDIA_PTR media = LLFS_FILEX_GET_ROOT_MEDIA_NAME();
+	ULONG64 total_bytes;
 
 	int32_t space_type = param->space_type;
 
@@ -554,7 +556,8 @@ void LLFS_IMPL_get_space_size_action(MICROEJ_ASYNC_WORKER_job_t *job) {
 #endif
 
 	PRE_FILEX_OPERATION();
-	fx_status = fx_media_space_available(LLFS_FILEX_GET_ROOT_MEDIA_NAME(), &available_bytes);
+	// The 32-bit fx_media_space_available() saturates at 0xFFFFFFFF on a media with more than 4 GB free.
+	fx_status = fx_media_extended_space_available(media, &available_bytes);
 	POST_FILEX_OPERATION();
 
 	if (fx_status != FS_FX_SUCCESS) {
@@ -563,12 +566,14 @@ void LLFS_IMPL_get_space_size_action(MICROEJ_ASYNC_WORKER_job_t *job) {
 		switch (space_type) {
 		case LLFS_USABLE_SPACE:     // Information not available, send value equivalent the result of LLFS_FREE_SPACE.
 		case LLFS_FREE_SPACE:
-			param->result = available_bytes;
+			param->result = (int64_t)available_bytes;
 			break;
 
 		case LLFS_TOTAL_SPACE:
-			param->result = (LLFS_FILEX_GET_ROOT_MEDIA_NAME()->fx_media_total_clusters *
-			                 LLFS_FILEX_GET_ROOT_MEDIA_NAME()->fx_media_total_sectors);
+			// Computed apart from the cast: MISRA C 2012 rule 10.8 forbids a cast of the composite expression.
+			total_bytes = (ULONG64)media->fx_media_total_clusters * (ULONG64)media->fx_media_sectors_per_cluster *
+			              (ULONG64)media->fx_media_bytes_per_sector;
+			param->result = (int64_t)total_bytes;
 			break;
 
 		default:

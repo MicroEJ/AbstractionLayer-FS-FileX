@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-11-18
+
+### Fixed
+
+- Fix the free space and the usable space reported as 4 GB at most on a media with more than 4 GB free.
+- Fix the wrong total space reported for the media.
+
 ## [1.1.0] - 2026-11-05
 
 ### Added
