@@ -7,20 +7,20 @@
 
 # Overview
 
-This component implements functions in the fs_helper.h file provided by the FS Generic C module to connect to a Board Support Package using the File X file system.
+This component implements functions in the fs_helper.h file provided by the AbstractionLayer-FS to connect to a Board Support Package using the File X file system.
 
 See the MicroEJ documentation for a description of the `LLFS` functions:
 - [LLFS: File System](https://docs.microej.com/en/latest/VEEPortingGuide/appendix/llapi.html#llfs-file-system)
 - [File System: Installation](https://docs.microej.com/en/latest/VEEPortingGuide/fs.html#installation)
 - [File System](https://docs.microej.com/en/latest/ApplicationDeveloperGuide/libraries.html#libraries)
 
-This implementation has a default configuration file, [fs_filex_configuration.h](src/main/c/inc/fs_filex_configuration.h). This component support user configuration parameters in the `veeport_configuration.h` file.
+This implementation has a default configuration file, [fs_filex_configuration.h](inc/fs_filex_configuration.h). This component support user configuration parameters in the `veeport_configuration.h` file.
 
 # Usage
 
 1. These sources can be included in the VEE Port with the method you prefer, by using this repository as a submodule or by doing a copy of the sources in the VEE Port repository.
 2. Implement your root media accessor function and set `LLFS_FILEX_GET_ROOT_MEDIA_NAME` in a `veeport_configuration.h` file. If necessary, implement the functions that must run before and/or after the FileX API calls and set the corresponding values of the PRE_FILEX_OPERATION and POST_FILEX_OPERATION defines in the `veeport_configuration.h` file.
-3. The configuration file [fs_filex_configuration.h](src/main/c/inc/fs_filex_configuration.h) provides the default values of the helper configuration. If you want to update a configuration please edit or create the file `veeport_configuration.h` and set the desired value. This setting overwrites the content of `fs_filex_configuration.h.`
+3. The configuration file [fs_filex_configuration.h](inc/fs_filex_configuration.h) provides the default values of the helper configuration. If you want to update a configuration please edit or create the file `veeport_configuration.h` and set the desired value. This setting overwrites the content of `fs_filex_configuration.h.`
 
 # Requirements
 
@@ -57,8 +57,10 @@ It has been verified with Cppcheck v2.19. Here is the list of deviations from MI
 
 # Dependencies
 
-- fs-generic 2.1.2 or higher
+- AbstractionLayer-FS 2.1.2 or higher
 - File X 6.4.0
+- Async Worker C module (contact us to get it)
+- Pool C module (contact us to get it)
 
 # Source
 

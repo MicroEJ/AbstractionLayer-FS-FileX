@@ -10,7 +10,7 @@
  * @file
  * @brief FileX helper for LLFS.
  * @author MicroEJ Developer Team
- * @version 1.1.1
+ * @version 1.2.0
  */
 
 // -----------------------------------------------------------------------------
@@ -242,12 +242,12 @@ static void recreate_file(CHAR *path) {
 
 static UINT padding_write(FX_FILE *fd, size_t size) {
 	CHAR padding[FS_MAX_WRITE_PADDING_SIZE_BYTES] = { 0 };
-	int32_t nb_loops = size / FS_MAX_WRITE_PADDING_SIZE_BYTES;
-	int32_t last_bytes = size % FS_MAX_WRITE_PADDING_SIZE_BYTES;
+	size_t nb_loops = size / FS_MAX_WRITE_PADDING_SIZE_BYTES;
+	size_t last_bytes = size % FS_MAX_WRITE_PADDING_SIZE_BYTES;
 	UINT fx_status = FS_FX_SUCCESS;
 
 	PRE_FILEX_OPERATION();
-	for (int32_t i = 0; i < nb_loops; i++) {
+	for (size_t i = 0U; i < nb_loops; i++) {
 		fx_status = fx_file_write(fd, (void *)padding, FS_MAX_WRITE_PADDING_SIZE_BYTES);
 		if (FS_FX_SUCCESS != fx_status) {
 			// Error detected, we leave the loop.
@@ -255,8 +255,8 @@ static UINT padding_write(FX_FILE *fd, size_t size) {
 		}
 	}
 
-	if ((FS_FX_SUCCESS == fx_status) && (0 < last_bytes)) {
-		fx_status = fx_file_write(fd, (void *)padding, last_bytes);
+	if ((FS_FX_SUCCESS == fx_status) && (0U < last_bytes)) {
+		fx_status = fx_file_write(fd, (void *)padding, (ULONG)last_bytes);
 	}
 	POST_FILEX_OPERATION();
 
@@ -1035,8 +1035,8 @@ void LLFS_File_IMPL_open_action(MICROEJ_ASYNC_WORKER_job_t *job) {
 				param->error_code = LLFS_CAUGHT_EXCEPTION_OPEN;
 			} else {
 				// seek at the end of file if append mode or at the start (in case of write close and rewrite)
-				fx_status = fx_file_seek(fp,
-				                         (mode == LLFS_FILE_MODE_APPEND) ? (ULONG)fp->fx_file_current_file_size : (ULONG)0U);
+				ULONG seek_offset = (mode == LLFS_FILE_MODE_APPEND) ? (ULONG)fp->fx_file_current_file_size : (ULONG)0U;
+				fx_status = fx_file_seek(fp, seek_offset);
 
 				if (fx_status != FS_FX_SUCCESS) {
 					param->result = LLFS_NOK;
