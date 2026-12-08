@@ -10,7 +10,7 @@
  * @file
  * @brief FileX helper for LLFS.
  * @author MicroEJ Developer Team
- * @version 1.2.0
+ * @version 1.2.1
  */
 
 // -----------------------------------------------------------------------------
@@ -990,9 +990,17 @@ void LLFS_File_IMPL_open_action(MICROEJ_ASYNC_WORKER_job_t *job) {
 		break;
 
 	case LLFS_FILE_MODE_READ_WRITE:
+		internal_mode = FX_OPEN_FOR_WRITE;
+		break;
+
+	// The helper does not sync after a write, so it cannot honor "rwd" and "rws": reject them.
 	case LLFS_FILE_MODE_READ_WRITE_DATA_SYNC:
 	case LLFS_FILE_MODE_READ_WRITE_SYNC:
-		internal_mode = FX_OPEN_FOR_WRITE;
+		result = LLFS_NOK;
+		param->result = result;
+		param->error_code = LLFS_CAUGHT_EXCEPTION_UNSUPPORTED_MODE;
+		// cppcheck-suppress [misra-c2012-17.7]: The use of returned values of debug traces is not necessary.
+		LLFS_DEBUG_TRACE("[%s:%u] unsupported mode %c\n", __func__, __LINE__, mode);
 		break;
 
 	default:

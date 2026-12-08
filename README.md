@@ -68,7 +68,8 @@ N/A
 
 # Restrictions
 
-None.
+This implementation does not write the data to the storage device after each write, so it does not support the "rwd" and "rws" modes of [java.io.RandomAccessFile]( https://repository.microej.com/javadoc/microej_5.x/apis/java/io/RandomAccessFile.html).
+Opening a file in one of these modes throws a `FileNotFoundException`. Open the file in "rw" mode instead.
 
 
 ---
